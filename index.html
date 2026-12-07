@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>汉语教程 第11课 – Trò chơi luyện chữ Hán</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Noto+Serif+SC:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --red:#c8102e; --red-dark:#8a0b20; --gold:#f5c451; --gold-soft:#ffe6a3;
+    --ink:#1f1a24; --muted:#6b6475; --paper:#fffdf8; --line:#eadfcb;
+    --ok:#16a34a; --ok-bg:#e8f8ee; --bad:#dc2626; --bad-bg:#fdecec;
+    --blue:#2b5cff;
+    --han:'Noto Serif SC','Songti SC','SimSun',serif;
+    --ui:'Be Vietnam Pro','Segoe UI',system-ui,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{min-height:100%; background:#5c0f24}
+  body{min-height:100%}
+  body{
+    font-family:var(--ui); color:var(--ink); min-height:100vh; padding:24px 14px 40px;
+    background:
+      radial-gradient(1200px 600px at 10% -10%, rgba(245,196,81,.28), transparent 60%),
+      radial-gradient(900px 600px at 110% 110%, rgba(255,92,92,.30), transparent 60%),
+      linear-gradient(160deg,#2a0a1a 0%,#5c0f24 40%,#9c1a2c 75%,#c8452e 100%);
+    background-attachment:fixed; background-color:#5c0f24; overflow-x:hidden;
+  }
+  /* decorative pattern */
+  body::before{
+    content:""; position:fixed; inset:0; pointer-events:none; z-index:0; opacity:.10;
+    background-image:
+      radial-gradient(circle at 25px 25px, transparent 18px, var(--gold) 19px, var(--gold) 20px, transparent 21px),
+      radial-gradient(circle at 0 0, transparent 18px, var(--gold) 19px, var(--gold) 20px, transparent 21px);
+    background-size:50px 50px;
+  }
+  .floaters{position:fixed; inset:0; pointer-events:none; z-index:0; overflow:hidden}
+  .floaters span{
+    position:absolute; bottom:-80px; font-family:var(--han); font-weight:900;
+    color:var(--gold); opacity:0; animation:floatUp linear infinite;
+  }
+  @keyframes floatUp{
+    0%{transform:translateY(0) rotate(0); opacity:0}
+    10%{opacity:.16} 90%{opacity:.12}
+    100%{transform:translateY(-115vh) rotate(25deg); opacity:0}
+  }
+  .wrap{position:relative; z-index:1; max-width:980px; margin:0 auto}
+
+  /* header */
+  header{text-align:center; color:#fff; margin-bottom:22px}
+  .badge{
+    display:inline-flex; align-items:center; gap:8px; padding:6px 14px; border-radius:999px;
+    background:rgba(255,255,255,.12); border:1px solid rgba(255,230,163,.35);
+    font-size:.8rem; letter-spacing:.08em; text-transform:uppercase; color:var(--gold-soft);
+    backdrop-filter:blur(6px);
+  }
+  h1{
+    font-family:var(--han); font-weight:900; font-size:clamp(1.8rem,5vw,2.8rem);
+    margin:12px 0 4px; letter-spacing:.04em;
+    background:linear-gradient(180deg,#fff6d8,#f5c451 70%,#e0a52c);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+    text-shadow:0 2px 24px rgba(245,196,81,.25);
+  }
+  .subtitle{color:rgba(255,255,255,.82); font-size:.98rem}
+  .subtitle b{font-family:var(--han); color:#fff; font-weight:700}
+
+  .toolbar{display:flex; justify-content:center; gap:8px; margin-top:14px; flex-wrap:wrap}
+  .toggle{
+    border:1px solid rgba(255,255,255,.3); background:rgba(255,255,255,.1); color:#fff;
+    padding:7px 14px; border-radius:999px; font:600 .82rem var(--ui); cursor:pointer;
+    backdrop-filter:blur(6px); transition:.2s;
+  }
+  .toggle:hover{background:rgba(255,255,255,.2)}
+  .toggle.off{opacity:.55; text-decoration:line-through}
+
+  /* tabs */
+  .tabs{
+    display:flex; gap:6px; justify-content:center; margin:0 auto 22px; padding:6px;
+    background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.18);
+    border-radius:18px; width:fit-content; max-width:100%; flex-wrap:wrap; backdrop-filter:blur(10px);
+  }
+  .tab-btn{
+    padding:10px 18px; border:none; border-radius:13px; background:transparent; cursor:pointer;
+    font:700 .92rem var(--ui); color:rgba(255,255,255,.85); transition:.2s; display:flex; align-items:center;
+  }
+  .tab-btn .num{
+    width:24px; height:24px; border-radius:50%; display:grid; place-items:center;
+    background:rgba(255,255,255,.18); font-size:.78rem; margin-right:8px;
+  }
+  .tab-btn:hover{color:#fff; background:rgba(255,255,255,.08)}
+  .tab-btn.active{background:var(--paper); color:var(--red-dark); box-shadow:0 6px 18px rgba(0,0,0,.2)}
+  .tab-btn.active .num{background:var(--red); color:#fff}
+
+  .game-panel{display:none; animation:fadeIn .35s ease}
+  .game-panel.active{display:block}
+  @keyframes fadeIn{from{opacity:0; transform:translateY(8px)} to{opacity:1; transform:none}}
+
+  .card{
+    position:relative; background:var(--paper); border-radius:24px; padding:26px 24px 24px;
+    box-shadow:0 30px 60px -20px rgba(0,0,0,.45), 0 0 0 1px rgba(245,196,81,.35);
+    overflow:hidden;
+  }
+  .card::before{
+    content:""; position:absolute; left:0; right:0; top:0; height:6px;
+    background:linear-gradient(90deg,var(--red),var(--gold),var(--red));
+  }
+  .card-head{display:flex; justify-content:space-between; align-items:flex-start; gap:14px; flex-wrap:wrap; margin-bottom:16px}
+  .card h2{font-size:1.25rem; font-weight:800; color:var(--red-dark)}
+  .card .hint{font-size:.9rem; color:var(--muted); margin-top:4px; max-width:520px}
+  .stats{display:flex; gap:8px; flex-wrap:wrap}
+  .chip{
+    background:#fff; border:1px solid var(--line); padding:7px 13px; border-radius:12px;
+    font-weight:700; font-size:.86rem; display:flex; align-items:center; gap:6px; white-space:nowrap;
+  }
+  .chip small{color:var(--muted); font-weight:500}
+
+  .status{text-align:center; font-weight:700; min-height:28px; margin:16px 0 4px; font-size:1rem}
+  .status.win{color:var(--ok)} .status.lose{color:var(--bad)}
+
+  .actions{display:flex; justify-content:center; gap:10px; flex-wrap:wrap; margin-top:8px}
+  .btn{
+    padding:11px 22px; border:none; border-radius:12px; font:700 .92rem var(--ui); cursor:pointer; transition:.18s;
+    background:linear-gradient(180deg,#e0213f,var(--red)); color:#fff; box-shadow:0 6px 16px -6px rgba(200,16,46,.7);
+  }
+  .btn:hover{transform:translateY(-1px); filter:brightness(1.06)}
+  .btn:active{transform:translateY(1px)}
+  .btn.ghost{background:#fff; color:var(--red-dark); border:1px solid var(--line); box-shadow:none}
+  .btn:disabled{opacity:.45; cursor:not-allowed; transform:none}
+
+  /* ===== GAME 1: MEMORY ===== */
+  .mem-grid{display:grid; grid-template-columns:repeat(4,1fr); gap:12px; max-width:560px; margin:0 auto}
+  .mem-card{aspect-ratio:1/1; cursor:pointer; perspective:800px; user-select:none}
+  .mem-inner{position:relative; width:100%; height:100%; transition:transform .5s cubic-bezier(.3,1.3,.5,1); transform-style:preserve-3d}
+  .mem-card.flipped .mem-inner,.mem-card.matched .mem-inner{transform:rotateY(180deg)}
+  .mem-face{
+    position:absolute; inset:0; border-radius:16px; display:flex; flex-direction:column; gap:4px;
+    align-items:center; justify-content:center; padding:6px; text-align:center; backface-visibility:hidden;
+  }
+  .mem-front{
+    background:
+      radial-gradient(circle at 50% 50%, transparent 30%, rgba(0,0,0,.12) 100%),
+      linear-gradient(135deg,#d31a37,#8a0b20);
+    border:3px solid var(--gold); box-shadow:inset 0 0 0 3px #8a0b20, 0 6px 14px -6px rgba(0,0,0,.5);
+    color:var(--gold); font-family:var(--han); font-weight:900; font-size:clamp(1.4rem,5vw,2.2rem);
+    transition:transform .2s;
+  }
+  .mem-card:hover .mem-front{transform:translateY(-2px)}
+  .mem-back{background:#fff; border:2px solid var(--line); transform:rotateY(180deg); box-shadow:0 6px 14px -8px rgba(0,0,0,.3)}
+  .mem-back .main{font-weight:700; font-size:clamp(.78rem,2.6vw,1rem); line-height:1.25}
+  .mem-back.is-han .main{font-family:var(--han); font-size:clamp(1.3rem,4.6vw,1.9rem); color:var(--red-dark)}
+  .mem-back .py{font-size:clamp(.66rem,2vw,.8rem); color:var(--muted); font-weight:500}
+  .mem-card.matched .mem-back{border-color:#86efac; background:var(--ok-bg); animation:pop .4s}
+  .mem-card.shake .mem-back{animation:shake .4s}
+  @keyframes pop{50%{transform:rotateY(180deg) scale(1.08)}}
+  @keyframes shake{25%{transform:rotateY(180deg) translateX(-5px)} 75%{transform:rotateY(180deg) translateX(5px)}}
+
+  /* ===== GAME 2: ODD ONE OUT ===== */
+  .progress{display:flex; gap:6px; justify-content:center; margin:0 auto 16px}
+  .progress i{width:34px; height:6px; border-radius:6px; background:#eee3cf; transition:.3s}
+  .progress i.done{background:var(--ok)} .progress i.cur{background:var(--gold)}
+  .odd-grid{display:grid; gap:8px; max-width:520px; margin:0 auto}
+  .odd-item{
+    aspect-ratio:1/1; border-radius:14px; border:2px solid var(--line); background:#fff;
+    display:flex; align-items:center; justify-content:center; font-family:var(--han); font-weight:700;
+    cursor:pointer; transition:transform .15s, border-color .15s, background .15s; user-select:none; color:var(--ink);
+  }
+  .odd-item:hover{border-color:var(--gold); transform:translateY(-2px); background:#fffaf0}
+  .odd-item.correct{background:var(--ok-bg); border-color:var(--ok); color:var(--ok); animation:popS .4s}
+  .odd-item.wrong{background:var(--bad-bg); border-color:var(--bad); color:var(--bad); animation:shakeS .4s}
+  .odd-item.reveal{border-color:var(--ok); box-shadow:0 0 0 4px rgba(22,163,74,.2)}
+  .odd-item.disabled{pointer-events:none}
+  .odd-item.disabled:not(.correct):not(.wrong):not(.reveal){opacity:.5}
+  @keyframes popS{50%{transform:scale(1.12)}}
+  @keyframes shakeS{25%{transform:translateX(-5px)} 75%{transform:translateX(5px)}}
+
+  /* ===== GAME 3: NỐI HÁN TỰ ===== */
+  .pika-board-wrap{display:flex; justify-content:center; padding:4px 0}
+  .pika-board{position:relative; display:grid; gap:4px}
+  .pika-cell{border-radius:10px}
+  .pika-tile{
+    display:flex; align-items:center; justify-content:center; border-radius:10px;
+    background:linear-gradient(180deg,#fff,#fbf3e2); border:2px solid #e7d6b3;
+    box-shadow:0 3px 0 #d9c094; cursor:pointer; user-select:none;
+    font-family:var(--han); font-weight:700; color:var(--ink); transition:transform .12s, background .12s, border-color .12s;
+  }
+  .pika-tile:hover{transform:translateY(-2px); border-color:var(--gold)}
+  .pika-tile.selected{background:linear-gradient(180deg,#fff2c8,#ffd97a); border-color:var(--red); color:var(--red-dark); transform:translateY(-2px) scale(1.05)}
+  .pika-tile.hint{animation:hintGlow .6s ease-in-out 3}
+  .pika-tile.shake{animation:shakeS .35s}
+  .pika-tile.vanish{animation:vanish .3s forwards}
+  .pika-tile.removed{visibility:hidden; pointer-events:none}
+  @keyframes hintGlow{50%{box-shadow:0 0 0 5px rgba(43,92,255,.45); border-color:var(--blue)}}
+  @keyframes vanish{to{transform:scale(.2) rotate(20deg); opacity:0}}
+  .pika-svg{position:absolute; inset:0; pointer-events:none; overflow:visible}
+  .pika-svg polyline{fill:none; stroke:var(--red); stroke-width:4; stroke-linecap:round; stroke-linejoin:round; filter:drop-shadow(0 0 4px rgba(245,196,81,.9))}
+
+  /* confetti */
+  .confetti{position:fixed; top:-12px; width:10px; height:14px; z-index:50; pointer-events:none; animation:fall linear forwards}
+  @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+
+  footer{text-align:center; color:rgba(255,255,255,.6); font-size:.8rem; margin-top:22px}
+
+  @media (max-width:560px){
+    body{padding:16px 10px 30px}
+    .card{padding:22px 14px 18px; border-radius:20px}
+    .mem-grid{gap:8px}
+    .tab-btn{padding:9px 12px; font-size:.84rem}
+    .tab-btn .label-long{display:none}
+  }
+</style>
+</head>
+<body>
+<div class="floaters" id="floaters"></div>
+
+<div class="wrap">
+  <header>
+    <span class="badge">汉语教程 · Bài 11</span>
+    <h1>我们都是留学生</h1>
+    <p class="subtitle">Chúng tôi đều là lưu học sinh · Luyện từ vựng qua 3 trò chơi</p>
+    <div class="toolbar">
+      <button class="toggle" id="sfxToggle">🔔 Hiệu ứng âm thanh</button>
+      <button class="toggle" id="voiceToggle">🗣️ Phát âm chữ Hán</button>
+    </div>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab-btn active" data-tab="game1"><span class="num">1</span>Lật thẻ<span class="label-long"> ghi nhớ</span></button>
+    <button class="tab-btn" data-tab="game2"><span class="num">2</span>Tìm chữ<span class="label-long"> khác biệt</span></button>
+    <button class="tab-btn" data-tab="game3"><span class="num">3</span>Nối<span class="label-long"> Hán tự</span></button>
+  </nav>
+
+  <!-- GAME 1 -->
+  <section id="game1" class="game-panel active">
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <h2>Lật thẻ – Ghép chữ Hán với nghĩa</h2>
+          <p class="hint">Lật 2 thẻ một lượt để ghép chữ Hán với nghĩa tiếng Việt. Bấm vào thẻ chữ Hán để nghe phát âm.</p>
+        </div>
+        <div class="stats">
+          <div class="chip">🔁 <span id="memMoves">0</span> <small>lượt</small></div>
+          <div class="chip">✅ <span id="memPairs">0</span>/8</div>
+          <div class="chip">⏱ <span id="memTime">0:00</span></div>
+        </div>
+      </div>
+      <div class="mem-grid" id="memGrid"></div>
+      <div class="status" id="memStatus"></div>
+      <div class="actions"><button class="btn" id="memReset">Chơi lại</button></div>
+    </div>
+  </section>
+
+  <!-- GAME 2 -->
+  <section id="game2" class="game-panel">
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <h2>Tìm chữ Hán khác biệt</h2>
+          <p class="hint">Mỗi màn có một chữ trông gần giống nhưng khác. Số ô tăng dần, và mỗi màn bạn chỉ được chọn <b>1 lần</b>.</p>
+        </div>
+        <div class="stats">
+          <div class="chip">🏯 Màn <span id="oddLevel">1</span>/<span id="oddMax">6</span></div>
+          <div class="chip">⭐ <span id="oddScore">0</span></div>
+        </div>
+      </div>
+      <div class="progress" id="oddProgress"></div>
+      <div class="odd-grid" id="oddGrid"></div>
+      <div class="status" id="oddStatus"></div>
+      <div class="actions"><button class="btn" id="oddReset">Chơi lại từ đầu</button></div>
+    </div>
+  </section>
+
+  <!-- GAME 3 -->
+  <section id="game3" class="game-panel">
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <h2>Nối Hán tự</h2>
+          <p class="hint">Chọn 2 ô có chữ giống nhau. Hai ô nối được khi đường nối đi qua ô trống và rẽ tối đa 2 lần (giống game Pikachu).</p>
+        </div>
+        <div class="stats">
+          <div class="chip">⭐ <span id="pikaScore">0</span></div>
+          <div class="chip">🀄 <span id="pikaLeft">0</span> <small>ô</small></div>
+          <div class="chip">⏱ <span id="pikaTime">0:00</span></div>
+        </div>
+      </div>
+      <div class="pika-board-wrap" id="pikaWrap"><div class="pika-board" id="pikaBoard"></div></div>
+      <div class="status" id="pikaStatus"></div>
+      <div class="actions">
+        <button class="btn ghost" id="pikaHint">💡 Gợi ý (<span id="hintLeft">3</span>)</button>
+        <button class="btn ghost" id="pikaShuffle">🔀 Đổi chỗ (<span id="shuffleLeft">3</span>)</button>
+        <button class="btn" id="pikaReset">Ván mới</button>
+      </div>
+    </div>
+  </section>
+
+  <footer>汉语教程 第一册 · 第十一课 · Bật âm lượng để nghe phát âm và hiệu ứng</footer>
+</div>
+
+<script>
+/* ============================================================
+   DỮ LIỆU BÀI 11
+   ============================================================ */
+const VOCAB = [
+  { hanzi:'秘书',   pinyin:'mìshū',      vi:'thư ký' },
+  { hanzi:'教授',   pinyin:'jiàoshòu',   vi:'giáo sư' },
+  { hanzi:'校长',   pinyin:'xiàozhǎng',  vi:'hiệu trưởng' },
+  { hanzi:'欢迎',   pinyin:'huānyíng',   vi:'hoan nghênh' },
+  { hanzi:'留学生', pinyin:'liúxuéshēng', vi:'lưu học sinh' },
+  { hanzi:'学生',   pinyin:'xuésheng',   vi:'học sinh' },
+  { hanzi:'介绍',   pinyin:'jièshào',    vi:'giới thiệu' },
+  { hanzi:'中国',   pinyin:'Zhōngguó',   vi:'Trung Quốc' },
+  { hanzi:'韩国',   pinyin:'Hánguó',     vi:'Hàn Quốc' },
+  { hanzi:'没什么', pinyin:'méi shénme', vi:'không có gì' }
+];
+
+/* ============================================================
+   ÂM THANH: hiệu ứng (Web Audio) + phát âm (Speech Synthesis)
+   ============================================================ */
+const Sound = (() => {
+  let ctx = null, zhVoice = null;
+  const store = {
+    get(k, d){ try{ const v = localStorage.getItem(k); return v === null ? d : v === '1'; }catch(e){ return d; } },
+    set(k, v){ try{ localStorage.setItem(k, v ? '1' : '0'); }catch(e){} }
+  };
+  let sfxOn = store.get('hn11_sfx', true), voiceOn = store.get('hn11_voice', true);
+
+  function ac(){
+    if (!ctx){ const C = window.AudioContext || window.webkitAudioContext; if (!C) return null; ctx = new C(); }
+    if (ctx.state === 'suspended') ctx.resume();
+    return ctx;
+  }
+  function tone(freq, dur=.12, type='sine', vol=.16, delay=0, slideTo=null){
+    if (!sfxOn) return;
+    const c = ac(); if (!c) return;
+    const t = c.currentTime + delay;
+    const o = c.createOscillator(), g = c.createGain();
+    o.type = type;
+    o.frequency.setValueAtTime(freq, t);
+    if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
+    g.gain.setValueAtTime(.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol, t + .012);
+    g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+    o.connect(g); g.connect(c.destination);
+    o.start(t); o.stop(t + dur + .03);
+  }
+  function pickVoice(){
+    if (!('speechSynthesis' in window)) return;
+    const vs = speechSynthesis.getVoices();
+    zhVoice = vs.find(v => /zh[-_]CN/i.test(v.lang)) || vs.find(v => /^zh/i.test(v.lang) || /chinese|mandarin|普通话/i.test(v.name)) || null;
+  }
+  if ('speechSynthesis' in window){ pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
+
+  // Ngũ cung (pentatonic) cho âm hưởng phương Đông
+  const P = [523.25, 587.33, 659.25, 783.99, 880, 1046.5, 1174.66, 1318.5];
+  return {
+    get sfx(){ return sfxOn; }, get voice(){ return voiceOn; },
+    toggleSfx(){ sfxOn = !sfxOn; store.set('hn11_sfx', sfxOn); if (sfxOn) this.tap(); return sfxOn; },
+    toggleVoice(){ voiceOn = !voiceOn; store.set('hn11_voice', voiceOn); if (!voiceOn && 'speechSynthesis' in window) speechSynthesis.cancel(); return voiceOn; },
+    tap(){ tone(P[4], .07, 'triangle', .14); },
+    flip(){ tone(420, .1, 'triangle', .14, 0, 720); },
+    select(){ tone(P[3], .08, 'triangle', .15); tone(P[6], .07, 'sine', .07, .035); },
+    match(){ [P[2], P[3], P[5]].forEach((f,i) => tone(f, .18, 'triangle', .15, i*.07)); tone(P[7], .3, 'sine', .06, .2); },
+    wrong(){ tone(240, .22, 'sawtooth', .07, 0, 150); tone(180, .2, 'square', .04, .05, 120); },
+    level(){ [P[0], P[2], P[4], P[5]].forEach((f,i) => tone(f, .16, 'triangle', .14, i*.08)); },
+    win(){ [P[0],P[2],P[3],P[5],P[3],P[5],P[7]].forEach((f,i) => tone(f, i===6?.5:.16, 'triangle', .15, i*.11)); },
+    speak(text){
+      if (!voiceOn || !('speechSynthesis' in window)) return;
+      speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = 'zh-CN'; if (zhVoice) u.voice = zhVoice; u.rate = .8; u.pitch = 1;
+      speechSynthesis.speak(u);
+    }
+  };
+})();
+
+const sfxBtn = document.getElementById('sfxToggle');
+const voiceBtn = document.getElementById('voiceToggle');
+function syncToggles(){ sfxBtn.classList.toggle('off', !Sound.sfx); voiceBtn.classList.toggle('off', !Sound.voice); }
+sfxBtn.addEventListener('click', () => { Sound.toggleSfx(); syncToggles(); });
+voiceBtn.addEventListener('click', () => { Sound.toggleVoice(); syncToggles(); if (Sound.voice) Sound.speak('你好'); });
+syncToggles();
+
+/* ============================================================
+   TIỆN ÍCH
+   ============================================================ */
+function shuffle(arr){
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+function fmtTime(s){ return Math.floor(s/60) + ':' + String(s%60).padStart(2,'0'); }
+function makeTimer(el){
+  let id = null, sec = 0;
+  return {
+    start(){ this.stop(); sec = 0; el.textContent = fmtTime(0); id = setInterval(() => { sec++; el.textContent = fmtTime(sec); }, 1000); },
+    stop(){ if (id) clearInterval(id); id = null; },
+    reset(){ this.stop(); sec = 0; el.textContent = fmtTime(0); },
+    get running(){ return id !== null; }, get sec(){ return sec; }
+  };
+}
+function confetti(){
+  const colors = ['#f5c451','#c8102e','#ffffff','#ff8a3d','#16a34a'];
+  for (let i = 0; i < 70; i++){
+    const d = document.createElement('div');
+    d.className = 'confetti';
+    d.style.left = Math.random()*100 + 'vw';
+    d.style.background = colors[i % colors.length];
+    d.style.animationDuration = (1.8 + Math.random()*1.6) + 's';
+    d.style.animationDelay = (Math.random()*.4) + 's';
+    d.style.borderRadius = Math.random() > .5 ? '50%' : '2px';
+    document.body.appendChild(d);
+    setTimeout(() => d.remove(), 4000);
+  }
+}
+
+/* Chữ Hán trôi nổi ở nền */
+(function(){
+  const box = document.getElementById('floaters');
+  const chars = '我们都是留学生欢迎教授校长秘书介绍中国韩国学没什么'.split('');
+  for (let i = 0; i < 18; i++){
+    const s = document.createElement('span');
+    s.textContent = chars[i % chars.length];
+    s.style.left = (Math.random()*100) + 'vw';
+    s.style.fontSize = (28 + Math.random()*60) + 'px';
+    s.style.animationDuration = (18 + Math.random()*22) + 's';
+    s.style.animationDelay = (-Math.random()*30) + 's';
+    box.appendChild(s);
+  }
+})();
+
+/* ============================================================
+   CHUYỂN TAB
+   ============================================================ */
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    Sound.tap();
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.game-panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById(btn.dataset.tab).classList.add('active');
+    if (btn.dataset.tab === 'game3') layoutPika();
+  });
+});
+
+/* ============================================================
+   GAME 1: LẬT THẺ
+   ============================================================ */
+const memGrid = document.getElementById('memGrid');
+const memStatus = document.getElementById('memStatus');
+const memMovesEl = document.getElementById('memMoves');
+const memPairsEl = document.getElementById('memPairs');
+const memTimer = makeTimer(document.getElementById('memTime'));
+const MEM_PAIRS = 8;
+let memLock = false, memFlipped = [], memMatched = 0, memMoves = 0;
+
+function buildMemory(){
+  memGrid.innerHTML = '';
+  memStatus.textContent = ''; memStatus.className = 'status';
+  memFlipped = []; memMatched = 0; memMoves = 0; memLock = false;
+  memMovesEl.textContent = 0; memPairsEl.textContent = 0;
+  memTimer.reset();
+
+  const pairs = shuffle(VOCAB).slice(0, MEM_PAIRS);
+  let cards = [];
+  pairs.forEach((v, i) => {
+    cards.push({ id:i, type:'hanzi', text:v.hanzi, pinyin:v.pinyin });
+    cards.push({ id:i, type:'vi', text:v.vi, pinyin:'' });
+  });
+  shuffle(cards).forEach(c => {
+    const card = document.createElement('div');
+    card.className = 'mem-card';
+    card.dataset.id = c.id; card.dataset.type = c.type; card.dataset.text = c.text;
+    card.innerHTML = `
+      <div class="mem-inner">
+        <div class="mem-face mem-front">汉</div>
+        <div class="mem-face mem-back ${c.type === 'hanzi' ? 'is-han' : ''}">
+          <span class="main">${c.text}</span>
+          ${c.pinyin ? `<span class="py">${c.pinyin}</span>` : ''}
+        </div>
+      </div>`;
+    card.addEventListener('click', () => onMemClick(card));
+    memGrid.appendChild(card);
+  });
+}
+
+function onMemClick(card){
+  // Thẻ đã ghép: bấm để nghe lại phát âm
+  if (card.classList.contains('matched')){
+    if (card.dataset.type === 'hanzi') Sound.speak(card.dataset.text);
+    return;
+  }
+  if (memLock || card.classList.contains('flipped')) return;
+  if (!memTimer.running && memMatched === 0) memTimer.start();
+
+  card.classList.add('flipped');
+  Sound.flip();
+  if (card.dataset.type === 'hanzi') Sound.speak(card.dataset.text);
+  memFlipped.push(card);
+
+  if (memFlipped.length < 2) return;
+  memLock = true;
+  memMoves++; memMovesEl.textContent = memMoves;
+  const [a, b] = memFlipped;
+  const match = a.dataset.id === b.dataset.id && a.dataset.type !== b.dataset.type;
+
+  if (match){
+    setTimeout(() => {
+      a.classList.add('matched'); b.classList.add('matched');
+      Sound.match();
+      memMatched++; memPairsEl.textContent = memMatched;
+      memFlipped = []; memLock = false;
+      if (memMatched === MEM_PAIRS){
+        memTimer.stop();
+        memStatus.textContent = `🎉 Xuất sắc! Hoàn thành trong ${memMoves} lượt, ${fmtTime(memTimer.sec)}.`;
+        memStatus.className = 'status win';
+        setTimeout(() => { Sound.win(); confetti(); }, 250);
+      }
+    }, 380);
+  } else {
+    setTimeout(() => { a.classList.add('shake'); b.classList.add('shake'); Sound.wrong(); }, 450);
+    setTimeout(() => {
+      a.classList.remove('flipped','shake'); b.classList.remove('flipped','shake');
+      memFlipped = []; memLock = false;
+    }, 1000);
+  }
+}
+document.getElementById('memReset').addEventListener('click', () => { Sound.tap(); buildMemory(); });
+buildMemory();
+
+/* ============================================================
+   GAME 2: TÌM CHỮ KHÁC BIỆT
+   ============================================================ */
+const oddGrid = document.getElementById('oddGrid');
+const oddStatus = document.getElementById('oddStatus');
+const oddLevelEl = document.getElementById('oddLevel');
+const oddScoreEl = document.getElementById('oddScore');
+const oddProgress = document.getElementById('oddProgress');
+const ODD_MAX = 6;
+document.getElementById('oddMax').textContent = ODD_MAX;
+
+const ODD_PAIRS = [
+  { same:'留', odd:'流' }, { same:'生', odd:'牛' },
+  { same:'教', odd:'孝' }, { same:'授', odd:'受' },
+  { same:'欢', odd:'观' }, { same:'迎', odd:'仰' },
+  { same:'校', odd:'杭' }, { same:'长', odd:'张' },
+  { same:'介', odd:'价' }, { same:'绍', odd:'招' },
+  { same:'学', odd:'字' }, { same:'都', odd:'部' }
+];
+
+let oddLevel = 1, oddScore = 0, oddAnswered = false, oddDeck = [];
+
+function renderProgress(){
+  oddProgress.innerHTML = '';
+  for (let i = 1; i <= ODD_MAX; i++){
+    const b = document.createElement('i');
+    if (i < oddLevel) b.className = 'done'; else if (i === oddLevel) b.className = 'cur';
+    oddProgress.appendChild(b);
+  }
+}
+
+function buildOdd(){
+  oddAnswered = false;
+  oddLevelEl.textContent = oddLevel;
+  oddScoreEl.textContent = oddScore;
+  oddStatus.textContent = 'Chữ nào khác các chữ còn lại?'; oddStatus.className = 'status';
+  oddGrid.innerHTML = '';
+  renderProgress();
+
+  if (!oddDeck.length) oddDeck = shuffle(ODD_PAIRS);   // không lặp cặp chữ trong một lượt chơi
+  const set = oddDeck.pop();
+  const size = oddLevel + 2;               // 3x3 → 8x8
+  const total = size * size;
+  const oddPos = Math.floor(Math.random() * total);
+  oddGrid.style.gridTemplateColumns = `repeat(${size}, 1fr)`;
+  oddGrid.style.gap = size > 6 ? '5px' : '8px';
+  const fontSize = Math.max(1.05, 2.6 - size * 0.2) + 'rem';
+  const items = [];
+
+  for (let i = 0; i < total; i++){
+    const item = document.createElement('div');
+    item.className = 'odd-item';
+    item.style.fontSize = fontSize;
+    item.textContent = i === oddPos ? set.odd : set.same;
+    items.push(item);
+    item.addEventListener('click', () => {
+      if (oddAnswered) return;
+      oddAnswered = true;
+      Sound.speak(item.textContent);
+      items.forEach(el => el.classList.add('disabled'));
+
+      if (i === oddPos){
+        item.classList.add('correct');
+        Sound.match();
+        oddScore += oddLevel * 10; oddScoreEl.textContent = oddScore;
+        oddStatus.textContent = `✅ Chính xác! “${set.odd}” khác với “${set.same}”.`;
+        oddStatus.className = 'status win';
+        setTimeout(() => {
+          if (oddLevel < ODD_MAX){ oddLevel++; Sound.level(); buildOdd(); }
+          else {
+            oddLevel = ODD_MAX + 1; renderProgress(); oddLevel = ODD_MAX;
+            oddStatus.textContent = `🏆 Hoàn thành cả ${ODD_MAX} màn! Tổng điểm: ${oddScore}`;
+            Sound.win(); confetti();
+          }
+        }, 1300);
+      } else {
+        item.classList.add('wrong');
+        items[oddPos].classList.add('reveal');
+        Sound.wrong();
+        oddStatus.textContent = `❌ Sai rồi! Chữ khác biệt là “${set.odd}”. Bấm “Chơi lại từ đầu” để thử lại.`;
+        oddStatus.className = 'status lose';
+      }
+    });
+    oddGrid.appendChild(item);
+  }
+}
+
+document.getElementById('oddReset').addEventListener('click', () => {
+  Sound.tap(); oddLevel = 1; oddScore = 0; oddDeck = []; buildOdd();
+});
+buildOdd();
+
+/* ============================================================
+   GAME 3: NỐI HÁN TỰ (luật Pikachu: tối đa 2 lần rẽ)
+   ============================================================ */
+const pikaBoard = document.getElementById('pikaBoard');
+const pikaWrap = document.getElementById('pikaWrap');
+const pikaStatus = document.getElementById('pikaStatus');
+const pikaScoreEl = document.getElementById('pikaScore');
+const pikaLeftEl = document.getElementById('pikaLeft');
+const hintLeftEl = document.getElementById('hintLeft');
+const shuffleLeftEl = document.getElementById('shuffleLeft');
+const pikaTimer = makeTimer(document.getElementById('pikaTime'));
+
+const PIKA_ROWS = 6, PIKA_COLS = 8;       // 48 ô = 12 chữ × 4
+const PIKA_CHARS = ['秘','书','教','授','校','长','欢','迎','留','学','生','介','绍','中','国','韩','都','也','和','俩','没','什','么','先','位','我','们','你','他','的'];
+
+// Bảng có viền trống bao quanh: (ROWS+2) × (COLS+2)
+let grid = [], cells = [], pikaSelected = null, pikaLock = false;
+let pikaScore = 0, pikaRemaining = 0, hintsLeft = 3, shufflesLeft = 3, svgEl = null;
+
+function buildPikachu(){
+  pikaStatus.textContent = ''; pikaStatus.className = 'status';
+  pikaSelected = null; pikaLock = false;
+  pikaScore = 0; pikaScoreEl.textContent = 0;
+  hintsLeft = 3; shufflesLeft = 3; updateHelpers();
+  pikaTimer.reset();
+
+  const chosen = shuffle(PIKA_CHARS).slice(0, (PIKA_ROWS * PIKA_COLS) / 4);
+  let pool = [];
+  chosen.forEach(ch => pool.push(ch, ch, ch, ch));
+  pool = shuffle(pool);
+
+  const R = PIKA_ROWS + 2, C = PIKA_COLS + 2;
+  grid = []; cells = [];
+  pikaBoard.innerHTML = '';
+  let k = 0;
+  for (let r = 0; r < R; r++){
+    grid[r] = []; cells[r] = [];
+    for (let c = 0; c < C; c++){
+      const inner = r > 0 && r < R-1 && c > 0 && c < C-1;
+      const el = document.createElement('div');
+      if (inner){
+        const ch = pool[k++];
+        grid[r][c] = ch;
+        el.className = 'pika-tile';
+        el.textContent = ch;
+        el.addEventListener('click', () => onPikaClick(r, c));
+      } else {
+        grid[r][c] = null;
+        el.className = 'pika-cell';
+      }
+      cells[r][c] = el;
+      pikaBoard.appendChild(el);
+    }
+  }
+  svgEl = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svgEl.setAttribute('class', 'pika-svg');
+  pikaBoard.appendChild(svgEl);
+
+  pikaRemaining = PIKA_ROWS * PIKA_COLS;
+  pikaLeftEl.textContent = pikaRemaining;
+  layoutPika();
+  ensureSolvable();
+}
+
+function layoutPika(){
+  const avail = Math.max(260, pikaWrap.clientWidth || 600);
+  const gap = avail < 420 ? 3 : 4;
+  pikaBoard.style.gap = gap + 'px';
+  // ô viền rộng bằng nửa ô thường
+  const tile = Math.max(28, Math.min(66, Math.floor((avail - gap * (PIKA_COLS + 1)) / (PIKA_COLS + 1))));
+  const edge = Math.round(tile / 2);
+  pikaBoard.style.gridTemplateColumns = `${edge}px repeat(${PIKA_COLS}, ${tile}px) ${edge}px`;
+  pikaBoard.style.gridTemplateRows = `${edge}px repeat(${PIKA_ROWS}, ${tile}px) ${edge}px`;
+  pikaBoard.style.fontSize = Math.max(.95, tile / 40) + 'rem';
+}
+window.addEventListener('resize', () => { if (document.getElementById('game3').classList.contains('active')) layoutPika(); });
+
+function updateHelpers(){
+  hintLeftEl.textContent = hintsLeft; shuffleLeftEl.textContent = shufflesLeft;
+  document.getElementById('pikaHint').disabled = hintsLeft <= 0;
+  document.getElementById('pikaShuffle').disabled = shufflesLeft <= 0;
+}
+
+/* Tìm đường nối với tối đa 2 lần rẽ (BFS theo số lần rẽ) */
+function findPath(a, b){
+  const R = grid.length, C = grid[0].length;
+  const DIRS = [[-1,0],[1,0],[0,-1],[0,1]];
+  const seen = grid.map(row => row.map(() => Infinity));
+  seen[a.r][a.c] = -1;
+  const queue = [{ r:a.r, c:a.c, turns:-1, path:[[a.r, a.c]] }];
+  while (queue.length){
+    const cur = queue.shift();
+    for (const [dr, dc] of DIRS){
+      const nt = cur.turns + 1;
+      if (nt > 2) continue;
+      let r = cur.r + dr, c = cur.c + dc;
+      while (r >= 0 && r < R && c >= 0 && c < C){
+        if (r === b.r && c === b.c) return [...cur.path, [r, c]];
+        if (grid[r][c] !== null) break;
+        if (nt < seen[r][c]){
+          seen[r][c] = nt;
+          queue.push({ r, c, turns:nt, path:[...cur.path, [r, c]] });
+        }
+        r += dr; c += dc;
+      }
+    }
+  }
+  return null;
+}
+
+function remainingPositions(){
+  const list = [];
+  for (let r = 1; r <= PIKA_ROWS; r++) for (let c = 1; c <= PIKA_COLS; c++) if (grid[r][c] !== null) list.push({ r, c });
+  return list;
+}
+function findAnyPair(){
+  const pos = remainingPositions();
+  for (let i = 0; i < pos.length; i++)
+    for (let j = i + 1; j < pos.length; j++)
+      if (grid[pos[i].r][pos[i].c] === grid[pos[j].r][pos[j].c] && findPath(pos[i], pos[j]))
+        return [pos[i], pos[j]];
+  return null;
+}
+function reshuffleBoard(){
+  const pos = remainingPositions();
+  const chars = shuffle(pos.map(p => grid[p.r][p.c]));
+  pos.forEach((p, i) => { grid[p.r][p.c] = chars[i]; cells[p.r][p.c].textContent = chars[i]; cells[p.r][p.c].classList.remove('selected'); });
+  pikaSelected = null;
+}
+function ensureSolvable(auto){
+  if (pikaRemaining === 0) return;
+  let tries = 0;
+  while (!findAnyPair() && tries < 50){ reshuffleBoard(); tries++; }
+  if (tries && auto){
+    pikaStatus.textContent = '🔀 Hết nước đi – bảng đã tự đổi chỗ.'; pikaStatus.className = 'status';
+  }
+}
+
+function drawPath(path){
+  const boardRect = pikaBoard.getBoundingClientRect();
+  const pts = path.map(([r, c]) => {
+    const rc = cells[r][c].getBoundingClientRect();
+    return `${rc.left - boardRect.left + rc.width/2},${rc.top - boardRect.top + rc.height/2}`;
+  }).join(' ');
+  svgEl.innerHTML = `<polyline points="${pts}"/>`;
+}
+
+function onPikaClick(r, c){
+  if (pikaLock || grid[r][c] === null) return;
+  if (!pikaTimer.running && pikaRemaining > 0) pikaTimer.start();
+  const ch = grid[r][c];
+  const tile = cells[r][c];
+
+  if (pikaSelected && pikaSelected.r === r && pikaSelected.c === c){
+    tile.classList.remove('selected'); pikaSelected = null; Sound.tap(); return;
+  }
+
+  Sound.select();
+  Sound.speak(ch);
+
+  if (!pikaSelected){ pikaSelected = { r, c }; tile.classList.add('selected'); return; }
+
+  const first = pikaSelected;
+  const firstTile = cells[first.r][first.c];
+
+  if (grid[first.r][first.c] !== ch){
+    // Khác chữ: chuyển lựa chọn sang ô mới
+    firstTile.classList.remove('selected');
+    pikaSelected = { r, c }; tile.classList.add('selected');
+    return;
+  }
+
+  const path = findPath(first, { r, c });
+  if (!path){
+    Sound.wrong();
+    firstTile.classList.remove('selected');
+    [firstTile, tile].forEach(t => { t.classList.add('shake'); setTimeout(() => t.classList.remove('shake'), 400); });
+    pikaSelected = null;
+    pikaStatus.textContent = 'Không nối được – đường nối bị chặn hoặc phải rẽ quá 2 lần.'; pikaStatus.className = 'status lose';
+    return;
+  }
+
+  pikaLock = true;
+  tile.classList.add('selected');
+  drawPath(path);
+  Sound.match();
+  grid[first.r][first.c] = null; grid[r][c] = null;
+  pikaSelected = null;
+  firstTile.classList.add('vanish'); tile.classList.add('vanish');
+
+  setTimeout(() => {
+    svgEl.innerHTML = '';
+    [firstTile, tile].forEach(t => { t.classList.remove('vanish','selected'); t.classList.add('removed'); });
+    pikaScore += 10; pikaScoreEl.textContent = pikaScore;
+    pikaRemaining -= 2; pikaLeftEl.textContent = pikaRemaining;
+    pikaLock = false;
+
+    if (pikaRemaining === 0){
+      pikaTimer.stop();
+      pikaStatus.textContent = `🎉 Tuyệt vời! Bạn đã nối hết trong ${fmtTime(pikaTimer.sec)}.`;
+      pikaStatus.className = 'status win';
+      Sound.win(); confetti();
+    } else {
+      pikaStatus.textContent = `Còn ${pikaRemaining / 2} cặp.`; pikaStatus.className = 'status';
+      ensureSolvable(true);
+    }
+  }, 320);
+}
+
+document.getElementById('pikaHint').addEventListener('click', () => {
+  if (hintsLeft <= 0 || pikaLock || pikaRemaining === 0) return;
+  const pair = findAnyPair(); if (!pair) return;
+  hintsLeft--; updateHelpers(); Sound.level();
+  pair.forEach(p => { const t = cells[p.r][p.c]; t.classList.remove('hint'); void t.offsetWidth; t.classList.add('hint'); setTimeout(() => t.classList.remove('hint'), 1900); });
+});
+document.getElementById('pikaShuffle').addEventListener('click', () => {
+  if (shufflesLeft <= 0 || pikaLock || pikaRemaining === 0) return;
+  shufflesLeft--; updateHelpers(); Sound.flip();
+  reshuffleBoard(); ensureSolvable();
+});
+document.getElementById('pikaReset').addEventListener('click', () => { Sound.tap(); buildPikachu(); });
+buildPikachu();
+</script>
+</body>
+</html>
